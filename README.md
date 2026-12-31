@@ -4,9 +4,12 @@ Paste your own one-time device link into the signed-out Home Screen app without 
 
 ## Install
 
-Keep Pi Roam’s built-in `pi.sign-in` plugin enabled. Install only one copy of `gldnspud.pwa-sign-in`.
+Keep Pi Roam’s built-in `pi.sign-in` plugin enabled. Install only one copy of `matthewryanscott.pwa-sign-in`.
 From this checkout, run `npm ci`, then `pi-roam plugin install "$PWD"`. Follow the prompts in Plugins to apply the change.
 The repository root is the plugin folder. The npm package is private.
+
+If you used the previous plugin ID, replace that installation rather than running both.
+Pi Roam treats the new ID as a separate plugin. This plugin stores no session data to migrate.
 
 ## Sign in
 

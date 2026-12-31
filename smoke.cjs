@@ -1,6 +1,12 @@
 const assert = require('node:assert/strict');
 const { webkit } = require('playwright-core');
 
+const manifest = require('./plugin.json');
+const entry = require('node:fs').readFileSync(`${__dirname}/plugin.ts`, 'utf8');
+assert.equal(manifest.name, 'matthewryanscott.pwa-sign-in');
+assert.equal(entry.match(/plugin\(["']([^"']+)["']\)/)?.[1], manifest.name);
+assert.deepEqual(manifest.requires, ['pi.sign-in']);
+
 (async () => {
 	const { source } = await import('./signed-out.ts');
 	const origin = 'https://roam.invalid';
