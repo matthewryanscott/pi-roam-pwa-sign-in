@@ -5,6 +5,10 @@
 
 Paste a one-time device link into the signed-out Home Screen app instead of opening it in Safari.
 
+![Instructions to copy your own device link, an empty Paste sign-in link field and the Sign in button](docs/paste-link.png)
+
+*Plugin panel in a 375 px WebKit test fixture, without Pi Roam’s surrounding page or theme.*
+
 ## Install
 
 Keep Pi Roam’s built-in `pi.sign-in` enabled. From a trusted checkout in a permanent folder, run:

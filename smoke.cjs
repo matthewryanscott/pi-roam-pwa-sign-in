@@ -45,6 +45,13 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 		const input = page.getByPlaceholder('Paste sign-in link');
 		const button = page.getByRole('button', { name: 'Sign in', exact: true });
 		await input.waitFor();
+		if (process.argv.includes('--screenshot')) {
+			assert.equal(await input.inputValue(), '');
+			const panel = input.locator('..');
+			assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth));
+			await panel.screenshot({ path: 'docs/paste-link.png' });
+			return;
+		}
 		await page.evaluate(() => {
 			const frame = document.createElement('iframe');
 			frame.src = location.href;
