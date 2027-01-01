@@ -11,7 +11,7 @@ Paste a one-time device link into the signed-out Home Screen app instead of open
 
 ## Install
 
-Keep Pi Roam’s built-in `pi.sign-in` enabled. From a trusted checkout in a permanent folder, run:
+Install as the owner of a running Pi Roam server. Keep Pi Roam’s built-in `pi.sign-in` enabled. From a trusted checkout in a permanent folder, run:
 
 ```sh
 npm ci --ignore-scripts --no-audit
@@ -24,11 +24,13 @@ Follow the prompts in **Plugins**. Keep only one copy of `matthewryanscott.pwa-s
 
 ## Use
 
-1. In Safari, open your signed-in Pi Roam site over HTTPS. Choose **Sign in another device**.
+1. In Safari, open your signed-in Pi Roam site over HTTPS. Choose **Your settings → Sign-ins and security → Sign in another device**.
 2. Copy your own link. Treat it like a password. Never use someone else’s link.
 3. Open the signed-out Home Screen app for the same site. Paste the link and tap **Sign in**.
 
-The plugin clears the field on submission or page hide. It passes the token in the URL fragment to Pi Roam. Pi Roam checks whether the link is valid and unused. See [security limits](SECURITY.md).
+![The plugin checks the site and link format. Only if both match does Pi Roam check validity and prior use.](docs/flow.svg)
+
+The plugin clears the field on submission or page hide. It passes the token in the URL fragment to Pi Roam. See [security limits](SECURITY.md).
 
 **Example without credentials:** Enter `not-a-link`. The field clears and asks for a fresh device link without navigating. See the [safe iPhone check](CONTRIBUTING.md).
 
