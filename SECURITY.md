@@ -10,4 +10,4 @@ The browser omits the fragment from the initial GET request. Scripts on the dest
 
 ## Reporting
 
-GitHub private vulnerability reporting is not enabled. Do not post sensitive details, reproduction steps for a vulnerability, tokens, logs or screenshots publicly. If no private contact is available, request a private reporting channel in a public issue without describing the vulnerability. Use synthetic data only, even in private reports.
+[Report a vulnerability privately on GitHub](https://github.com/matthewryanscott/pi-roam-pwa-sign-in/security/advisories/new). Include the affected version, the impact and steps to reproduce with synthetic data. Never include credentials or real device links. Do not post sensitive details in public issues, pull requests or logs.
