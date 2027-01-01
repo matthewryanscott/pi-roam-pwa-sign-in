@@ -1,31 +1,37 @@
 # PWA sign-in for Pi Roam
 
-Paste your own one-time device link into the signed-out Home Screen app without opening it in Safari.
+[![WebKit CI](https://github.com/matthewryanscott/pi-roam-pwa-sign-in/actions/workflows/ci.yml/badge.svg)](https://github.com/matthewryanscott/pi-roam-pwa-sign-in/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Paste a one-time device link into the signed-out Home Screen app instead of opening it in Safari.
 
 ## Install
 
-Keep Pi Roam’s built-in `pi.sign-in` plugin enabled. Install only one copy of `matthewryanscott.pwa-sign-in`.
-From this checkout, run `npm ci`, then `pi-roam plugin install "$PWD"`. Follow the prompts in Plugins to apply the change.
-The repository root is the plugin folder. The npm package is private.
+Keep Pi Roam’s built-in `pi.sign-in` enabled. From a trusted checkout in a permanent folder, run:
 
-If you used the previous plugin ID, replace that installation rather than running both.
-Pi Roam treats the new ID as a separate plugin. This plugin stores no session data to migrate.
+```sh
+npm ci --ignore-scripts --no-audit
+pi-roam plugin install "$PWD"
+```
 
-## Sign in
+Follow the prompts in **Plugins**. Keep only one copy of `matthewryanscott.pwa-sign-in`, including any earlier installation under another ID. The plugin stores no session data to migrate.
 
-1. In Safari, open the same Pi Roam site over HTTPS. Choose **Sign in another device**.
-2. Copy your own link. Treat it like a password. Never share it or use a link from someone else.
-3. Open the signed-out Home Screen app. Paste the link and tap **Sign in**.
+**Compatibility:** The local folder plugin loaded on Pi Roam 1.12.0. Dependency installation and simulated mobile WebKit tests passed on Node 26.15.1. These checks do not verify a physical iPhone or a live sign-in. The npm package is private.
 
-The field appears only in a secure, top-level page. The plugin checks the exact origin, device-link path and token format.
-It clears the field on submission or page hide. It passes the token in the URL fragment to Pi Roam’s built-in sign-in page.
-Only Pi Roam can check whether the link is valid and unused.
+## Use
 
-## Test
+1. In Safari, open your signed-in Pi Roam site over HTTPS. Choose **Sign in another device**.
+2. Copy your own link. Treat it like a password. Never use someone else’s link.
+3. Open the signed-out Home Screen app for the same site. Paste the link and tap **Sign in**.
 
-Use Node.js 24 or later. Run `npm ci`, `npx playwright-core install webkit`, then `npm test`.
-The test runs the head script against a simulated signed-out page in mobile WebKit.
-It intercepts browser requests and uses a fake token. It does not test a live Pi Roam installation or create a session.
+The plugin clears the field on submission or page hide. It passes the token in the URL fragment to Pi Roam. Pi Roam checks whether the link is valid and unused. See [security limits](SECURITY.md).
 
-The plugin depends on the signed-out heading (`.pi-roam-signed-out h1`) and Pi Roam’s device-link format.
-Check both if a Pi Roam update changes the sign-in page.
+**Example without credentials:** Enter `not-a-link`. The field clears and asks for a fresh device link without navigating. See the [safe iPhone check](CONTRIBUTING.md).
+
+## Troubleshooting and removal
+
+- **No field:** Check that both plugins are loaded. Open the signed-out page directly over HTTPS, outside an iframe. The plugin needs `.pi-roam-signed-out h1`.
+- **Link rejected:** Check the scheme, host and port. Use the complete device link from the same origin. A change to Pi Roam’s link format can break this check.
+- **Uninstall:** In **Plugins**, remove this checkout’s source and follow the prompts. Leave `pi.sign-in` enabled. Removal does not revoke sessions.
+
+[Tests and contributions](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT license](LICENSE)

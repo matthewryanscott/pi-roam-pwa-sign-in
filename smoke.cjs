@@ -10,6 +10,7 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 (async () => {
 	const { source } = await import('./signed-out.ts');
 	const origin = 'https://roam.invalid';
+	const insecure = 'http://roam.invalid/';
 	const path = '/_pi-roam/sign-in/link/';
 	const dummy = '00000000-0000-0000-0000-000000000000.' + 'A'.repeat(22);
 	const link = origin + path + '#' + dummy;
@@ -28,7 +29,7 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 			const url = request.url();
 			requests.push([request.method(), url]);
 			if (request.method() !== 'GET') return route.abort();
-			if (url === origin + '/') return route.fulfill({
+			if (url === origin + '/' || url === insecure) return route.fulfill({
 				contentType: 'text/html',
 				body: `<!doctype html><head><meta name="viewport" content="width=device-width, initial-scale=1"><script>${source}</script></head>
 					<body><main class="pi-roam-signed-out"><h1>Signed out</h1></main></body>`,
@@ -38,10 +39,21 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 			});
 			return route.abort();
 		});
+		await page.goto(insecure);
+		assert.equal(await page.locator('input').count(), 0);
 		await page.goto(origin);
 		const input = page.getByPlaceholder('Paste sign-in link');
 		const button = page.getByRole('button', { name: 'Sign in', exact: true });
 		await input.waitFor();
+		await page.evaluate(() => {
+			const frame = document.createElement('iframe');
+			frame.src = location.href;
+			document.body.append(frame);
+		});
+		const frame = page.frameLocator('iframe');
+		await frame.locator('h1').waitFor();
+		assert.equal(await frame.locator('input').count(), 0);
+		assert.equal(await input.getAttribute('autocomplete'), 'off');
 		assert.equal(await input.getAttribute('type'), 'password');
 		await input.fill(link);
 		await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -49,6 +61,13 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 		for (const bad of [
 			link.replace(origin, 'https://other.invalid'),
 			link.replace('/link/', '/owner/'),
+			link.replace('https:', 'http:'),
+			link.replace(origin, origin + ':8443'),
+			link.replace(origin, origin + '.other.invalid'),
+			link.replace('#', '?token='),
+			link.replace('#', '#%20'),
+			link.slice(0, -1),
+			link + 'A',
 			link + '?',
 			'javascript:void(0)',
 			origin + path,
@@ -60,9 +79,13 @@ assert.deepEqual(manifest.requires, ['pi.sign-in']);
 			assert.equal(await page.getByRole('alert').textContent(), 'Use a fresh device link for roam.invalid.');
 		}
 		await input.fill(link);
+		assert.equal(await page.getByRole('alert').textContent(), '');
 		await input.press('Enter');
 		await page.waitForURL(link);
-		assert.deepEqual(requests, [['GET', origin + '/'], ['GET', origin + path]]);
+		assert.deepEqual(requests, [
+			['GET', insecure], ['GET', origin + '/'], ['GET', origin + '/'], ['GET', origin + path],
+		]);
+		assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
 		console.log('WebKit: field cleared, invalid links rejected, dummy link handed off.');
 	} finally {
 		await browser.close();
